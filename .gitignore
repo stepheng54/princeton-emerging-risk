@@ -1,0 +1,33 @@
+# Data: never commit raw crash records or large derived files
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+
+# Outputs: keep folders, ignore heavy/generated files
+outputs/models/*
+!outputs/**/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Secrets / local
+.env
+*.local.*
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# QGIS temp
+*.qgs~
+*.qgz~

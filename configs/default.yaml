@@ -1,0 +1,40 @@
+# Central config. Change values here, not in code. Every run logs a copy of this.
+seed: 42
+
+crs: "EPSG:3424"          # [VERIFY] NAD83 / New Jersey ftUS, from the NJDOT file's .prj
+
+region:
+  county: Mercer
+  test_municipality: Princeton
+  buffer_hops: 1           # one-hop ring around Princeton dropped from training
+  boundary_assignment: centroid
+
+windows:
+  train: [2001, 2015]
+  backtest: [2016, 2023]   # never used for training, tuning, normalization, or early stopping
+
+graph:
+  node_type: segment       # open decision (CLAUDE.md §12): segment | intersection
+
+matching:
+  snap_tolerance_ft: 50    # placeholder; set after inspecting the data
+
+features:
+  use_aadt: true
+  aadt_impute: by_functional_class
+
+models:
+  gbm:
+    objective: tweedie
+  gnn:
+    arch: graphsage
+    hidden: 64
+    layers: 2
+    num_neighbors: [15, 10]
+    head: zip              # zip | zinb | tweedie
+    max_epochs: 200
+    patience: 20
+
+eval:
+  k: [10, 20, 50]
+  bootstrap: {n: 1000, block: municipality}
