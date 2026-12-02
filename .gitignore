@@ -31,3 +31,6 @@ desktop.ini
 # QGIS temp
 *.qgs~
 *.qgz~
+
+# Per-run logs (config + hashes + metrics); regenerated every run
+outputs/runs/

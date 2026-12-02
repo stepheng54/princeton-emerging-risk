@@ -1,40 +1,143 @@
 # Central config. Change values here, not in code. Every run logs a copy of this.
 seed: 42
 
-crs: "EPSG:3424"          # [VERIFY] NAD83 / New Jersey ftUS, from the NJDOT file's .prj
+# NAD83 / New Jersey (US survey feet). Verified 2026-11-30: every NJDOT / NJOGIS REST layer used
+# below reports wkid 102711 / latestWkid 3424. All lengths and distances are computed in this CRS.
+crs: "EPSG:3424"
+
+sources:
+  arcgis:
+    # NJOGIS boundaries (hosted, EPSG:3424)
+    municipalities: https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/NJ_Municipal_Boundaries_3424/FeatureServer/0
+    counties: https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/NJ_Counties_3424/FeatureServer/0
+    # NJDOT (NJDOTGIS org)
+    roads: https://services.arcgis.com/HggmsDF7UJsNN1FK/arcgis/rest/services/NJDOT_Roadway_Network/FeatureServer/0
+    functional_class: https://services.arcgis.com/HggmsDF7UJsNN1FK/arcgis/rest/services/NJDOT_Roads_Functional_Class/FeatureServer/6
+    aadt: https://services.arcgis.com/HggmsDF7UJsNN1FK/arcgis/rest/services/AADT2016FT/FeatureServer/0
+  crashes:
+    # dot.nj.gov is behind bot protection: download these by hand in a browser (see README).
+    url_pattern: https://dot.nj.gov/transportation/refdata/accident/{year}/Mercer{year}Accidents.zip
+    raw_dir: crashes            # under data/raw/
+    # 2019 is not published as a raw file (the URL returns an HTML page; checked 2026-11-30).
+    # 2019 data is only in NJDOT's Crash Data Portal. Missing years are excluded from exposure.
+    missing_years: [2019]
 
 region:
-  county: Mercer
-  test_municipality: Princeton
-  buffer_hops: 1           # one-hop ring around Princeton dropped from training
-  boundary_assignment: centroid
+  county: MERCER
+  test_municipality: PRINCETON     # NJOGIS MUN field; MUN_CODE 1114
+  buffer_hops: 1                   # k-hop ring around Princeton dropped from training
+  boundary_assignment: centroid    # segments straddling a boundary go where their midpoint is
 
 windows:
   train: [2001, 2015]
   backtest: [2016, 2023]   # never used for training, tuning, normalization, or early stopping
 
 graph:
-  node_type: segment       # open decision (CLAUDE.md §12): segment | intersection
+  node_type: segment            # open decision (CLAUDE.md §12): segment-as-node line graph
+  node_tolerance_ft: 3.0        # vertices closer than this are treated as the same intersection
+  max_segment_ft: 2640          # split segments longer than 0.5 mi into equal pieces
+  min_segment_ft: 10            # drop slivers created by digitizing noise
 
 matching:
-  snap_tolerance_ft: 50    # placeholder; set after inspecting the data
+  mp_tolerance_mi: 0.01         # SRI + milepost match slack at segment ends
+  snap_tolerance_ft: 75         # lat/lon fallback: nearest segment within this distance
+  sri_check_ft: 500             # flag SRI/MP matches whose reported lat/lon is farther than this
+  # Retired SRIs remapped onto the current network. I-95 "M" (Mercer) became I-295 in 2018; the
+  # current network has no 00000095M_. Calibration is fitted from crashes with both MP and lat/lon
+  # (2026-11-30: n=1248, new = 76.585 - 0.992*old, median error 0.03 mi) and refused if poor.
+  sri_aliases:
+    "00000095M_": {target: "00000295__", min_fit: 200, max_median_err_mi: 0.1}
+
+# Option A: place unmatched crashes from street + cross-street text (src/emerging_risk/data/geocode.py).
+# Used only by the labeled variant (label_variant: A); the option-B pipeline ignores these matches.
+geocode:
+  max_dist_ft: 2640        # offsets from the cross street beyond this are not placed
+  cluster_ft: 300          # candidate intersections farther apart than this = ambiguous, not placed
+  learn_min_n: 3           # learned location-name -> route pairs need >= this many training-window crashes ...
+  learn_min_share: 0.6     # ... and this share of that name's crashes in the municipality
+  validation_n: 40000      # crashes sampled to re-place LRS matches from text alone
+
+# Princeton local streets: descriptive layer only (owner decision 2026-11-30). Recorded crashes in the
+# years their locations are near-complete; no model score, tier or backtest claim.
+descriptive_local:
+  years: [2020, 2023]
+  route_subtypes: [7]
+
+# Label variants. Each writes to its own data/processed/<variant>/ and outputs/*/<variant>/ ("B" uses
+# the top-level folders). Choose with --variant on stages 4-8.
+label_variant: B
+variants:
+  B: {text_matches: false}           # primary: LRS + coordinate matches, label_scope below
+  A_inscope: {text_matches: true}    # + crashes placed from street text, same label_scope (2026-11-30)
+  # Label repair 2026-12-02 (decisions.md). B and A_inscope are kept for disclosure only: most of their
+  # zero-history segments are coding artifacts. Repaired variants (a) take labels off the extra lines of
+  # divided roads, (b) keep LRS/coordinate crashes on in-scope segments even when coded road system 07
+  # (text-placed crashes keep the crash_road_systems filter), (c) use several seeds in Mercer.
+  B_fixed: {text_matches: false, divided_fix: true, placed_road_systems: ["01", "02", "03", "05", "06", "07"], mercer_seeds: [0, 1, 2, 3, 4]}
+  A_fixed: {text_matches: true, divided_fix: true, placed_road_systems: ["01", "02", "03", "05", "06", "07"], mercer_seeds: [0, 1, 2, 3, 4]}
+  # Municipal streets via text are NOT a variant yet: text-only placement of municipal-road crashes
+  # rises from ~0.50 (2001-18) to ~0.72 (2020-23) because report text gets cleaner, so their labels
+  # would still drift between windows (data-notes 2026-11-30).
+
+# Which crashes/segments may carry labels (owner decision 2026-11-30, option B: state + county +
+# interstate now; municipal roads via text geocoding later as a separate variant).
+# Reason: before 2020 most municipal-road crashes have no location (located 23-38% vs 94% in
+# 2020-23), which would manufacture "low history, later crashes" on local streets. See data-notes.
+# Out-of-scope segments stay in the graph as structure (features, message passing) but are never
+# used in a loss, never evaluated, and are "not_rated" on the map.
+label_scope:
+  divided_max_dist_ft: 1500                # extra line -> parent segment (*_fixed variants)
+  route_subtypes: [1, 2, 3, 5, 6]          # NJDOT ROUTE_SUBTYPE: 1 interstate, 2 US, 3 state, 5/6 county. Excludes 7 municipal, 8 ramps
+  crash_road_systems: ["01", "02", "03", "05", "06"]   # NJTR-1 road system of the crash, applied in every year alike
 
 features:
-  use_aadt: true
+  aadt_years: [2009, 2015]      # AADT years averaged into the feature (pre-backtest only)
   aadt_impute: by_functional_class
+
+splits:
+  fold_buffer_hops: 1           # buffer dropped around each held-out fold during backtest
+  n_inner_val_munis: 2          # municipalities held out of training for early stopping
+
+labels:
+  severity_weights: {F: 10.0, I: 3.0, P: 1.0}   # used only by the optional severity-weighted target
 
 models:
   gbm:
-    objective: tweedie
+    objective: poisson
+    num_leaves: 31
+    learning_rate: 0.05
+    n_estimators: 2000
+    min_child_samples: 50
+    early_stopping_rounds: 100
   gnn:
     arch: graphsage
     hidden: 64
     layers: 2
-    num_neighbors: [15, 10]
-    head: zip              # zip | zinb | tweedie
-    max_epochs: 200
-    patience: 20
+    dropout: 0.2
+    head: zip              # zip | nb | poisson
+    lr: 0.005
+    weight_decay: 0.0001
+    max_epochs: 400
+    patience: 30
+  ensemble_seeds: [0, 1, 2, 3, 4]   # final Princeton models; spread gives the confidence band
 
 eval:
-  k: [10, 20, 50]
-  bootstrap: {n: 1000, block: municipality}
+  k: [10, 20, 50, 100]
+  elevated_quantile: 0.90       # "elevated" = top 10% of eval-window crash density ...
+  min_eval_crashes: 2           # ... and at least this many eval-window crashes
+  min_length_ft: 250            # shorter segments excluded from evaluation (density too noisy)
+  low_history_max: 0            # "low history" = at most this many train-window crashes
+  bootstrap: {n: 1000, block: grid, cell_ft: 5280, seed: 7}   # 1-mile grid cells resampled whole
+  # Pre-registered 2026-11-30 (docs/decisions.md), AFTER the first real run showed the "elevated"
+  # outcome has no positives among low-history segments, and BEFORE any model score was computed
+  # on this outcome. Do not edit these values; report the original definition alongside.
+  prereg:
+    outcome_min_eval_crashes: 2   # positive = >= 2 crashes in 2016-2023 (eval window)
+    subsets:
+      zero_history: 0             # primary: segments with 0 crashes in 2001-2015
+      low_history_le2: 2          # secondary: <= 2 crashes in 2001-2015
+
+tiers:
+  high_score_quantile: 0.80     # within Princeton: top 20% of predicted density = "high score"
+  high_history_min: 2           # >= this many crashes (2001-2023 known history) = "high history"
+  confident_share: 0.8          # share of ensemble models agreeing for a "high confidence" label
