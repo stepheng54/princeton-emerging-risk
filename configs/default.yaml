@@ -47,6 +47,12 @@ matching:
   # (2026-11-30: n=1248, new = 76.585 - 0.992*old, median error 0.03 mi) and refused if poor.
   sri_aliases:
     "00000095M_": {target: "00000295__", min_fit: 200, max_median_err_mi: 0.1}
+  # Same route re-measured: crashes up to `through_year` use an older milepost scale. CR 638 jumps
+  # +0.82 mi between 2011 and 2012 at every well-known cross street (Quakerbridge, Meadow, Harris /
+  # Penn Lyle, ...); fitted the same way as the aliases, from that period's crashes with lat/lon
+  # (2006-2010). Route 526 shifts only on one section (2001-05), so it is not corrected (docs/data-notes.md).
+  mp_rescales:
+    "11000638__": {through_year: 2011, min_fit: 100, max_median_err_mi: 0.1}
 
 # Option A: place unmatched crashes from street + cross-street text (src/emerging_risk/data/geocode.py).
 # Used only by the labeled variant (label_variant: A); the option-B pipeline ignores these matches.

@@ -1,0 +1,224 @@
+{
+  "boundaries": {
+    "accessed": "2026-11-30",
+    "bytes": 421888,
+    "file": "data/raw/boundaries.gpkg",
+    "n_municipalities": 12,
+    "sha256": "e8a6fc1da7a00617f3e6be24b3b710e15244901fc0768eed9c0f24c1ef6e3ebe",
+    "source": "https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/NJ_Counties_3424/FeatureServer/0 ; https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/NJ_Municipal_Boundaries_3424/FeatureServer/0",
+    "terms": "NJOGIS custom terms: not survey data, polygons are not legal boundaries; acknowledge NJOGIS; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJOGIS hosted layers (2020 census-era attributes)"
+  },
+  "crashes_2001": {
+    "accessed": "2026-11-30",
+    "bytes": 609175,
+    "file": "data/raw/crashes/Mercer2001Accidents.zip",
+    "sha256": "b1fa49f1e0768f6e8977494906c82223c9c5bd979834a88a7f960be66b9c35c0",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2001/Mercer2001Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2001"
+  },
+  "crashes_2002": {
+    "accessed": "2026-11-30",
+    "bytes": 622900,
+    "file": "data/raw/crashes/Mercer2002Accidents.zip",
+    "sha256": "c09870a54c0ea52b59f994061f2e93071079d08ddc5dce803c8de26e951ecd69",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2002/Mercer2002Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2002"
+  },
+  "crashes_2003": {
+    "accessed": "2026-11-30",
+    "bytes": 665925,
+    "file": "data/raw/crashes/Mercer2003Accidents.zip",
+    "sha256": "e9c436515634c87cbc465976f7bb0280f5e1a431fd779401dbf20c56a5cd0ec7",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2003/Mercer2003Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2003"
+  },
+  "crashes_2004": {
+    "accessed": "2026-11-30",
+    "bytes": 647755,
+    "file": "data/raw/crashes/Mercer2004Accidents.zip",
+    "sha256": "54bb3454b43a0442e8a1aec273a182cf79fa607cc35b83f6ce20d030e0d3975d",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2004/Mercer2004Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2004"
+  },
+  "crashes_2005": {
+    "accessed": "2026-11-30",
+    "bytes": 648921,
+    "file": "data/raw/crashes/Mercer2005Accidents.zip",
+    "sha256": "c95598292bccbc2d375838b262b61b2878b80c42ded06ce7bb4a7d690cee50e1",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2005/Mercer2005Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2005"
+  },
+  "crashes_2006": {
+    "accessed": "2026-11-30",
+    "bytes": 690082,
+    "file": "data/raw/crashes/Mercer2006Accidents.zip",
+    "sha256": "5c33aa15103e5a3720f9027c686ebfeaa34b78d5c3ec894347acae988b7cb63e",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2006/Mercer2006Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2006"
+  },
+  "crashes_2007": {
+    "accessed": "2026-11-30",
+    "bytes": 705657,
+    "file": "data/raw/crashes/Mercer2007Accidents.zip",
+    "sha256": "a6a5a4aee3e981a87b77972855ef39fb5edb55c66b951592d709e7833289aa94",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2007/Mercer2007Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2007"
+  },
+  "crashes_2008": {
+    "accessed": "2026-11-30",
+    "bytes": 673078,
+    "file": "data/raw/crashes/Mercer2008Accidents.zip",
+    "sha256": "193a4d4605ebe2f9cf1a9779d7e559b37af08de02df28220d25b3dd58231211c",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2008/Mercer2008Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2008"
+  },
+  "crashes_2009": {
+    "accessed": "2026-11-30",
+    "bytes": 652274,
+    "file": "data/raw/crashes/Mercer2009Accidents.zip",
+    "sha256": "d8321a22119b8ccd2eb77151198a8b9217c8ad92d833eaa5ce95bf6bb210b519",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2009/Mercer2009Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2009"
+  },
+  "crashes_2010": {
+    "accessed": "2026-11-30",
+    "bytes": 630335,
+    "file": "data/raw/crashes/Mercer2010Accidents.zip",
+    "sha256": "4ecf3493f5e41515ac37f443596559114431535b5789096aa2221eeda61a4eb3",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2010/Mercer2010Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2010"
+  },
+  "crashes_2011": {
+    "accessed": "2026-11-30",
+    "bytes": 603782,
+    "file": "data/raw/crashes/Mercer2011Accidents.zip",
+    "sha256": "05857621651f6b6ea58ca946fcff46d2400e14439e334f3519b7960fb3850350",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2011/Mercer2011Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2011"
+  },
+  "crashes_2012": {
+    "accessed": "2026-11-30",
+    "bytes": 551941,
+    "file": "data/raw/crashes/Mercer2012Accidents.zip",
+    "sha256": "da172c026b5081bd27e4c5a513891594041ced5b4825c826d59c81ae0f873073",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2012/Mercer2012Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2012"
+  },
+  "crashes_2013": {
+    "accessed": "2026-11-30",
+    "bytes": 587846,
+    "file": "data/raw/crashes/Mercer2013Accidents.zip",
+    "sha256": "6f66db4a635806b0bd18a5a8de1948a07fe7c0fe23adbe34249971eb74aacef6",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2013/Mercer2013Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2013"
+  },
+  "crashes_2014": {
+    "accessed": "2026-11-30",
+    "bytes": 600998,
+    "file": "data/raw/crashes/Mercer2014Accidents.zip",
+    "sha256": "de76400c36ea13e4dde208f60fbc055ba08612ecfc7106812955c92301c0ed39",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2014/Mercer2014Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2014"
+  },
+  "crashes_2015": {
+    "accessed": "2026-11-30",
+    "bytes": 531118,
+    "file": "data/raw/crashes/Mercer2015Accidents.zip",
+    "sha256": "49f4ed1dbdf364d5a41b4e5158b3d8583c940cd29d223113eb90978f18433fe3",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2015/Mercer2015Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2015"
+  },
+  "crashes_2016": {
+    "accessed": "2026-11-30",
+    "bytes": 537940,
+    "file": "data/raw/crashes/Mercer2016Accidents.zip",
+    "sha256": "7938d2ef1e7e7faea94d9248a0cd5a68a28cfe72fa5d49b6868a7cd807669ae7",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2016/Mercer2016Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2016"
+  },
+  "crashes_2017": {
+    "accessed": "2026-11-30",
+    "bytes": 430371,
+    "file": "data/raw/crashes/Mercer2017Accidents.zip",
+    "sha256": "0be65ce3244a14f9d34ab8a4a1f070983004632f82443f487ddd78d52d0b75e1",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2017/Mercer2017Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2017"
+  },
+  "crashes_2018": {
+    "accessed": "2026-11-30",
+    "bytes": 479801,
+    "file": "data/raw/crashes/Mercer2018Accidents.zip",
+    "sha256": "23c0e1b3052732146e66aa3c138e05270b21a56f56167e937b5a5e2171758ec4",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2018/Mercer2018Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2018"
+  },
+  "crashes_2020": {
+    "accessed": "2026-11-30",
+    "bytes": 365028,
+    "file": "data/raw/crashes/Mercer2020Accidents.zip",
+    "sha256": "22a000faf06def3b947c23e7e8de8000c298b122e19a1c0d315dfed5980b7fbf",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2020/Mercer2020Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2020"
+  },
+  "crashes_2021": {
+    "accessed": "2026-11-30",
+    "bytes": 396991,
+    "file": "data/raw/crashes/Mercer2021Accidents.zip",
+    "sha256": "786f614a0fe087479ca644960c33edb53e13b203fff54d9ecbe7fcee064ddefc",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2021/Mercer2021Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2021"
+  },
+  "crashes_2022": {
+    "accessed": "2026-11-30",
+    "bytes": 451882,
+    "file": "data/raw/crashes/Mercer2022Accidents.zip",
+    "sha256": "29b74576382310afb0b8b6b9e91a2ddb0601f23ed3c17b5ae61a53c667f9fb13",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2022/Mercer2022Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2022"
+  },
+  "crashes_2023": {
+    "accessed": "2026-11-30",
+    "bytes": 490095,
+    "file": "data/raw/crashes/Mercer2023Accidents.zip",
+    "sha256": "4d33a1f0a3b48708464cea55a69a8a8f8a347ec6a523703b7a37308be3d846e9",
+    "source": "https://dot.nj.gov/transportation/refdata/accident/2023/Mercer2023Accidents.zip",
+    "terms": "NJDOT public crash records; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT crash table 2023"
+  },
+  "roads": {
+    "accessed": "2026-11-30",
+    "bytes": 9371648,
+    "counts": {
+      "aadt": 363,
+      "functional_class": 5908,
+      "roads": 6045
+    },
+    "file": "data/raw/roads.gpkg",
+    "sha256": "8f8fd59a5b44ba6a90508c7209949a6911e9262155995971cf5b86e7b932771d",
+    "source": "https://services.arcgis.com/HggmsDF7UJsNN1FK/arcgis/rest/services/NJDOT_Roadway_Network/FeatureServer/0 ; https://services.arcgis.com/HggmsDF7UJsNN1FK/arcgis/rest/services/NJDOT_Roads_Functional_Class/FeatureServer/6 ; https://services.arcgis.com/HggmsDF7UJsNN1FK/arcgis/rest/services/AADT2016FT/FeatureServer/0",
+    "terms": "NJDOT public GIS data; NJ Conditions of Use (nj.gov/nj/legal.html)",
+    "vintage": "NJDOT hosted layers as served on access date (network is a current snapshot)"
+  }
+}
