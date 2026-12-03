@@ -4,7 +4,11 @@ A graph neural network that screens Princeton streets for emerging crash risk, t
 
 **A screening aid, not a forecast.** Outputs identify segments with *elevated structural risk*: segments that share characteristics with locations that later saw elevated crashes. They do not say a street "is dangerous." Every ranked output carries its uncertainty.
 
-CEE 420 Urban AI, Princeton, Fall 2026.
+For CEE 420 Urban AI, Princeton, Fall 2026.
+
+**NOTE:** All of the code in this repository was generated using Claude Code, specifically Opus 5.5. One of the goals of CEE 420 was to become more proficient with agentic coding tools, and as such we were allowed to use them to whatever extent we felt necessary. I wanted to fully explore the idea of emerging risk in Princeton, so I decided to let Claude handle the technical work while I guided the direction every step of the way. I learned a lot about from the results of this project, but I also took home quite a lot of lessons about agentic tools in the process. I won't go into them as much here, but when I write up my final report I'll be sure to go in depth and link the paper here.
+
+**ALSO:** The commit history does not reflect the actual date/time I finished each feature. This was not intentional - I got too caught up in building that I skipped out on version control. Now that I have finished building, I am working to separate everything into isolated and easily digestible commits to at least provide a broad overview of my process, step-by-step. This is not a common occurrence for me, the other projects on my profile have proper version control. The ai-log.md file provides semi-accurate dates for each milestone. 
 
 ## Approach in brief
 
