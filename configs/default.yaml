@@ -65,9 +65,9 @@ descriptive_local:
 
 # Label variants. Each writes to its own data/processed/<variant>/ and outputs/*/<variant>/ ("B" uses
 # the top-level folders). Choose with --variant on stages 4-8.
-label_variant: B
+label_variant: B_fixed
 variants:
-  B: {text_matches: false}           # primary: LRS + coordinate matches, label_scope below
+  B: {text_matches: false}           # superseded: LRS + coordinate matches, label_scope below
   A_inscope: {text_matches: true}    # + crashes placed from street text, same label_scope (2026-11-30)
   # Label repair 2026-12-02 (decisions.md). B and A_inscope are kept for disclosure only: most of their
   # zero-history segments are coding artifacts. Repaired variants (a) take labels off the extra lines of
@@ -128,10 +128,10 @@ eval:
   min_length_ft: 250            # shorter segments excluded from evaluation (density too noisy)
   low_history_max: 0            # "low history" = at most this many train-window crashes
   bootstrap: {n: 1000, block: grid, cell_ft: 5280, seed: 7}   # 1-mile grid cells resampled whole
-  # Pre-registered 2026-11-30 (docs/decisions.md), AFTER the first real run showed the "elevated"
+  # Post hoc test, defined 2026-11-30 (docs/decisions.md) AFTER the first real run showed the "elevated"
   # outcome has no positives among low-history segments, and BEFORE any model score was computed
   # on this outcome. Do not edit these values; report the original definition alongside.
-  prereg:
+  posthoc:
     outcome_min_eval_crashes: 2   # positive = >= 2 crashes in 2016-2023 (eval window)
     subsets:
       zero_history: 0             # primary: segments with 0 crashes in 2001-2015
