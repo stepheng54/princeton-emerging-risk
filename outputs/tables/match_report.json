@@ -1,0 +1,263 @@
+{
+  "crashes": 279758,
+  "matched": 173801,
+  "match_rate": 0.6212547987903831,
+  "by_method": {
+    "lrs": 171887,
+    "snap": 1914
+  },
+  "lrs_flagged_far": 3596,
+  "by_year": {
+    "2001": 0.3724,
+    "2002": 0.468,
+    "2003": 0.5867,
+    "2004": 0.605,
+    "2005": 0.6086,
+    "2006": 0.6317,
+    "2007": 0.6251,
+    "2008": 0.6311,
+    "2009": 0.5602,
+    "2010": 0.5173,
+    "2011": 0.4869,
+    "2012": 0.527,
+    "2013": 0.5097,
+    "2014": 0.5481,
+    "2015": 0.632,
+    "2016": 0.6431,
+    "2017": 0.6821,
+    "2018": 0.7627,
+    "2020": 0.9401,
+    "2021": 0.9319,
+    "2022": 0.9436,
+    "2023": 0.9532
+  },
+  "unmatched_reasons": {
+    "no_location": 90054,
+    "mp_out_of_range_no_coords": 14380,
+    "sri_not_in_network_no_coords": 889,
+    "extra_line_sri_no_coords": 348,
+    "beyond_snap_tolerance": 286
+  },
+  "matched_by_region": {
+    "train": 164318,
+    "test": 7868,
+    "outside": 1274,
+    "buffer": 341
+  },
+  "parse": {
+    "years": {
+      "2001": {
+        "rows": 14115,
+        "duplicate_keys": 0,
+        "has_latlon": 0.0,
+        "has_sri_mp": 0.38335104498760186
+      },
+      "2002": {
+        "rows": 14835,
+        "duplicate_keys": 0,
+        "has_latlon": 0.0,
+        "has_sri_mp": 0.4800134816312774
+      },
+      "2003": {
+        "rows": 15347,
+        "duplicate_keys": 0,
+        "has_latlon": 0.0016289828631002802,
+        "has_sri_mp": 0.6014856323711475
+      },
+      "2004": {
+        "rows": 15259,
+        "duplicate_keys": 0,
+        "has_latlon": 0.0016383773510714988,
+        "has_sri_mp": 0.6166196998492692
+      },
+      "2005": {
+        "rows": 14933,
+        "duplicate_keys": 0,
+        "has_latlon": 0.002276836536529833,
+        "has_sri_mp": 0.6237192794482019
+      },
+      "2006": {
+        "rows": 13823,
+        "duplicate_keys": 0,
+        "has_latlon": 0.6316284453447153,
+        "has_sri_mp": 0.6317007885408378
+      },
+      "2007": {
+        "rows": 14197,
+        "duplicate_keys": 0,
+        "has_latlon": 0.6249911953229556,
+        "has_sri_mp": 0.6252025075720222
+      },
+      "2008": {
+        "rows": 13401,
+        "duplicate_keys": 0,
+        "has_latlon": 0.6311469293336318,
+        "has_sri_mp": 0.63122155063055
+      },
+      "2009": {
+        "rows": 13723,
+        "duplicate_keys": 0,
+        "has_latlon": 0.5484952269911827,
+        "has_sri_mp": 0.5603730962617504
+      },
+      "2010": {
+        "rows": 13817,
+        "duplicate_keys": 0,
+        "has_latlon": 0.2074256350872114,
+        "has_sri_mp": 0.5243540565969458
+      },
+      "2011": {
+        "rows": 14067,
+        "duplicate_keys": 0,
+        "has_latlon": 0.0,
+        "has_sri_mp": 0.49726309803085234
+      },
+      "2012": {
+        "rows": 12884,
+        "duplicate_keys": 0,
+        "has_latlon": 0.0,
+        "has_sri_mp": 0.5325209562247749
+      },
+      "2013": {
+        "rows": 13748,
+        "duplicate_keys": 0,
+        "has_latlon": 0.0,
+        "has_sri_mp": 0.5141111434390456
+      },
+      "2014": {
+        "rows": 12907,
+        "duplicate_keys": 0,
+        "has_latlon": 0.45789106686294256,
+        "has_sri_mp": 0.5483071201673511
+      },
+      "2015": {
+        "rows": 12406,
+        "duplicate_keys": 0,
+        "has_latlon": 0.0,
+        "has_sri_mp": 0.6384813799774303
+      },
+      "2016": {
+        "rows": 12581,
+        "duplicate_keys": 0,
+        "has_latlon": 0.0,
+        "has_sri_mp": 0.6485970908512837
+      },
+      "2017": {
+        "rows": 10607,
+        "duplicate_keys": 0,
+        "has_latlon": 0.1445271990195154,
+        "has_sri_mp": 0.6807768454794004
+      },
+      "2018": {
+        "rows": 10706,
+        "duplicate_keys": 0,
+        "has_latlon": 0.1509433962264151,
+        "has_sri_mp": 0.7619092097889034
+      },
+      "2020": {
+        "rows": 7683,
+        "duplicate_keys": 0,
+        "has_latlon": 0.15931276844982428,
+        "has_sri_mp": 0.9095405440583105
+      },
+      "2021": {
+        "rows": 8469,
+        "duplicate_keys": 0,
+        "has_latlon": 0.13767859251387413,
+        "has_sri_mp": 0.9145117487306648
+      },
+      "2022": {
+        "rows": 9558,
+        "duplicate_keys": 0,
+        "has_latlon": 0.16300481272232684,
+        "has_sri_mp": 0.9369114877589454
+      },
+      "2023": {
+        "rows": 10692,
+        "duplicate_keys": 178,
+        "has_latlon": 0.24494949494949494,
+        "has_sri_mp": 0.9491208380097269
+      }
+    },
+    "missing_files": []
+  },
+  "sri_aliases": [
+    {
+      "old_sri": "00000095M_",
+      "target_sri": "00000295__",
+      "n_old": 4645,
+      "n_fit": 1248,
+      "a": 76.58464725635234,
+      "b": -0.9920890038313401,
+      "median_abs_err_mi": 0.027799519474541512,
+      "p90_abs_err_mi": 0.049505776710333294
+    },
+    {
+      "old_sri": "11000638__",
+      "target_sri": "11000638__",
+      "n_old": 668,
+      "n_fit": 271,
+      "a": 0.8735992185243893,
+      "b": 0.9875554123535422,
+      "median_abs_err_mi": 0.0012798699392653212,
+      "p90_abs_err_mi": 0.0019528433959371538,
+      "through_year": 2011
+    }
+  ],
+  "matched_via_alias": 4959,
+  "unmatched_by_reported_muni": {
+    "TRENTON CITY": 32296,
+    "HAMILTON TWP": 22312,
+    "LAWRENCE TWP": 9473,
+    "WEST WINDSOR TWP": 8732,
+    "EWING TWP": 8456,
+    "EAST WINDSOR TWP": 6361,
+    "HOPEWELL TWP": 3828,
+    "PRINCETON TWP": 3597,
+    "ROBBINSVILLE TWP": 3191,
+    "PRINCETON BORO": 2801,
+    "PRINCETON": 2664,
+    "HIGHTSTOWN BORO": 1028,
+    "PENNINGTON BORO": 477,
+    "HOPEWELL BORO": 241,
+    "Hamilton Twp": 124,
+    "Trenton City": 82,
+    "Ewing Twp": 67,
+    "Robbinsville Twp": 62,
+    "West Windsor Twp": 58,
+    "Lawrence Twp": 44
+  },
+  "geocode": {
+    "placed_of_unmatched": 0.2864841397925574,
+    "placed_n": 30355,
+    "by_method": {
+      "text_name": 26432,
+      "text_sri": 3923
+    },
+    "reasons": {
+      "no_cross_street": 27324,
+      "location_street_not_found": 20328,
+      "no_intersection_found": 16029,
+      "offset_with_direction": 14362,
+      "at_intersection": 13537,
+      "cross_street_not_found": 9689,
+      "offset_side_unknown": 2456,
+      "ambiguous_intersection": 2035,
+      "too_far_from_cross_street": 197
+    },
+    "validation": {
+      "text_sri": {
+        "n": 18278,
+        "placed": 0.7102527628843418,
+        "exact_given_placed": 0.5817285472192266,
+        "within_1hop_given_placed": 0.9493914651055307
+      },
+      "text_name": {
+        "n": 18278,
+        "placed": 0.6611226611226612,
+        "exact_given_placed": 0.49586229725256536,
+        "within_1hop_given_placed": 0.834491890102615
+      }
+    }
+  }
+}

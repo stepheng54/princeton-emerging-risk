@@ -1,0 +1,25 @@
+{
+  "model": "gnn",
+  "counts": {
+    "high": {
+      "confirmed": 14,
+      "low": 70,
+      "not_rated": 0
+    },
+    "low": {
+      "confirmed": 2,
+      "low": 1,
+      "not_rated": 0
+    },
+    "medium": {
+      "confirmed": 3,
+      "low": 3,
+      "not_rated": 0
+    },
+    "n/a": {
+      "confirmed": 0,
+      "low": 0,
+      "not_rated": 896
+    }
+  }
+}

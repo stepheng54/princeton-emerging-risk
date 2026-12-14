@@ -1,0 +1,79 @@
+{
+  "all": {
+    "segments": 16827,
+    "edges": 34483,
+    "total_miles": 2587.3200255904567,
+    "median_length_ft": 489.51986506277865,
+    "degree_mean": 4.098532120996018,
+    "degree_quantiles": {
+      "0.0": 0.0,
+      "0.25": 4.0,
+      "0.5": 4.0,
+      "0.75": 5.0,
+      "0.95": 6.0,
+      "1.0": 10.0
+    },
+    "isolated_segments": 1,
+    "components": 5,
+    "largest_component_share": 0.9989302906043858,
+    "unnoded_crossings": 37
+  },
+  "routes": 4427,
+  "segments_by_region": {
+    "train": 14094,
+    "outside": 1726,
+    "test": 989,
+    "buffer": 18
+  },
+  "train": {
+    "segments": 14094,
+    "edges": 30440,
+    "total_miles": 1639.6760308003018,
+    "median_length_ft": 430.4640665439035,
+    "degree_mean": 4.31956861075635,
+    "degree_quantiles": {
+      "0.0": 0.0,
+      "0.25": 4.0,
+      "0.5": 4.0,
+      "0.75": 5.0,
+      "0.95": 6.0,
+      "1.0": 10.0
+    },
+    "isolated_segments": 5,
+    "components": 8,
+    "largest_component_share": 0.9990776216829856
+  },
+  "test": {
+    "segments": 989,
+    "edges": 1971,
+    "total_miles": 135.58709711045853,
+    "median_length_ft": 570.0132880340842,
+    "degree_mean": 3.9858442871587463,
+    "degree_quantiles": {
+      "0.0": 1.0,
+      "0.25": 4.0,
+      "0.5": 4.0,
+      "0.75": 5.0,
+      "0.95": 6.0,
+      "1.0": 6.0
+    },
+    "isolated_segments": 0,
+    "components": 3,
+    "largest_component_share": 0.9838220424671386
+  },
+  "segments_by_muni": {
+    "HAMILTON TWP": 4109,
+    "TRENTON CITY": 2771,
+    "outside": 1726,
+    "EWING TWP": 1505,
+    "LAWRENCE TWP": 1312,
+    "WEST WINDSOR TWP": 1309,
+    "HOPEWELL TWP": 999,
+    "PRINCETON": 989,
+    "EAST WINDSOR TWP": 933,
+    "ROBBINSVILLE TWP": 802,
+    "HIGHTSTOWN BORO": 181,
+    "PENNINGTON BORO": 104,
+    "HOPEWELL BORO": 87
+  }
+}
