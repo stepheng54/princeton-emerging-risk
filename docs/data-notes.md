@@ -1,25 +1,126 @@
 # Data notes
 
-Provenance log and results of every **[VERIFY]** item in CLAUDE.md. Append as you go.
+Provenance log and the results of every **[VERIFY]** item in CLAUDE.md. Append as you go.
+Machine-readable provenance (URL, access date, SHA-256 per raw file) is in [`provenance.json`](provenance.json),
+written by `scripts/01_acquire_data.py`, which also prints this table.
 
-## Provenance
+## Sources
 
-| Dataset | Source URL | Accessed | Vintage / version | File | SHA-256 | License / terms |
-|---|---|---|---|---|---|---|
-| | | | | | | |
+| Dataset | Source | Access | Terms |
+|---|---|---|---|
+| Municipal + county boundaries | NJOGIS hosted layers `NJ_Municipal_Boundaries_3424`, `NJ_Counties_3424` (ArcGIS REST) | Scripted, public REST | NJOGIS custom terms: not survey data, not legal boundaries; acknowledge NJOGIS; NJ Conditions of Use |
+| Road network (LRS) | NJDOT `NJDOT_Roadway_Network` layer 0 (ArcGIS REST, org NJDOTGIS) | Scripted, public REST | NJDOT public GIS data; NJ Conditions of Use |
+| Functional class | NJDOT `NJDOT_Roads_Functional_Class` layer 6 (post-2020-census update) | Scripted, public REST | same |
+| AADT | NJDOT `AADT2016FT` layer 0, yearly columns AADT_2009 … AADT_2024 | Scripted, public REST | same |
+| Crash records | NJDOT crash table, `https://dot.nj.gov/transportation/refdata/accident/{year}/Mercer{year}Accidents.zip` | **Manual browser download** (site is behind Incapsula bot protection; scripted requests get HTTP 403) | NJ Conditions of Use; exact crash-data terms still to cite (see open items) |
 
 ## Verification log
 
 | Date | Item (CLAUDE.md §) | What was checked | Finding |
 |---|---|---|---|
-| | NJDOT crash terms of use (§5.1) | | |
-| | `hudcostreets/nj-crashes` license, years, fields (§5.1) | | |
-| | Pre-2013 Princeton Borough/Township codes (§5.1) | | |
-| | Road network CRS (§5.2) | | |
-| | Road network vintage vs. 2001–2023 crashes (§5.2) | | |
-| | AADT missing rate by functional class and region (§5.2) | | |
-| | PyG CPU wheels install on Windows (§10) | | |
+| 2026-11-30 | Road network CRS (§5.2) | `spatialReference` of every REST layer used | wkid 102711 / latestWkid **3424** (NAD83 NJ State Plane, US ft) for roads, functional class, AADT, boundaries. All geometry is processed in EPSG:3424. |
+| 2026-11-30 | `hudcostreets/nj-crashes` (§5.1) | Repo root, LICENSE, DVC config | **No license** (LICENSE 404, none in README). Not used as a dependency. Its field-layout JSONs were read only to cross-check positions against NJDOT's own PDF. |
+| 2026-11-30 | Crash file layout (§5.1) | NJDOT "Master File Layout" PDF `2017CrashTable.pdf` (dated 8/27/2025) | Fixed-width text with commas at fixed positions. 2001–2016 layout = 458 chars/record; 2017–present = 469. The parser picks the layout by record length and checks it against the year field. Lat/lon go to 6 decimals in 2017, 5 decimals from 2023. Longitude is stored without the minus sign. Milepost 999.999 = unknown. |
+| 2026-11-30 | Crash years available (§5.1) | HTTP HEAD on each Mercer URL | 2001–2018 and 2020–2023 exist as zips (0.36–0.61 MB each). **2019 is missing**: its URL returns an HTML page. NJDOT's page says 2019+ is in the Crash Data Portal (njdot.aashtowaresafety.net); 2020–2023 zips exist but are hidden from the page's dropdown. 2019 is excluded and is not counted in exposure years. |
+| 2026-11-30 | NJDOT crash terms (§5.1) | Crash Records pages | Pages describe the public data and link to the NJ legal statement (nj.gov/nj/legal.html). No "official use only" wording on the current pages. **Still to do:** read nj.gov/nj/legal.html and cite it in the write-up. |
+| 2026-11-30 | Princeton boundary / codes (§5.1, §6) | NJOGIS municipalities for MERCER | Princeton = MUN 'PRINCETON', MUN_CODE 1114, GNIS 2743608. Current Mercer codes are 1101–1108 and 1111–1114; **1109 and 1110 are unused today** and are probably the pre-2013 Borough/Township codes. Not verified, and not needed: Princeton is excluded by boundary geometry. Exclusion uses geometry only, so the pipeline doesn't depend on this. |
+| 2026-11-30 | Road network structure (§7.1) | Fetched Mercer bbox: 6,045 features; 4,427 active routes intersect the county | One feature per **route** (SRI, MP 0..end), not per block, so the graph builder splits routes at intersections. At-grade intersections are digitized as **shared vertices**: after splitting, 16,827 segments and 34,483 line-graph edges, with 99.9% in one connected component and only **37** crossings without a shared node (consistent with overpasses). ROUTE_SUBTYPE codes present: 1, 2, 3, 5, 6, 7, 8; their meanings are unpublished (8 = ramps, 7 = local streets, by inspection). |
+| 2026-11-30 | Segment counts by region | Stage 2 output | train 14,094; Princeton (test) 989; 1-hop buffer 18; outside any Mercer municipality (midpoint outside the county) 1,726. |
+| 2026-11-30 | AADT coverage (§5.2) | Stage 4 feature build | AADT layer: 363 station segments in the Mercer bbox. Year columns use **0 for "not counted that year"** (treated as missing, never as zero traffic); per-year non-zero share is 8–34%. 73% of stations have at least one count in 2009–2015. **AADT feature missing on 91% of segments**: by functional class, 100% of locals (FC 7) and minor collectors (FC 6), 92% of major collectors, 75% of minor arterials, 54% of principal arterials (FC 3), and 90% of interstate segments (many are ramps with their own SRIs). By region: train 91.2%, Princeton 93.1%. Handled with a missing flag plus imputation by functional class, fit on training rows only. |
+| 2026-11-30 | Functional class coverage | Stage 4 | Missing on 6.5% of training segments and 1.1% of Princeton segments. |
+| 2026-11-30 | Crash SRI vs network SRI | Crash layout vs network | The crash SRI field is 16 chars, but ramp SRIs in the network are 17 (e.g. `00000001__Y100930`), so ramp crashes cannot match by milepost and fall back to coordinates. |
+| 2026-11-30 | Speed limit / lanes / signals (§7.3) | Every public NJDOT REST service (144 listed) | Not available as public queryable layers. The 2025 HPMS geodatabase download (26 MB, manual) may contain speed and lanes. **Not yet inspected.** Crash-record "Posted Speed" is deliberately not used: it exists only where crashes happened, which would leak history. |
+| 2026-11-30 | PyG CPU on Windows (§10) | `uv sync` + import | torch 2.15.0+cpu, torch_geometric 2.8.1, SAGEConv imports fine. `pyg-lib` / `torch-sparse` are not installed, so `NeighborLoader` is unavailable; training is full-batch, which is fine at ~17k nodes. |
 
-## Graph stats
+- **2026-11-30, real crash files (stage 3).** 279,758 Mercer crashes over 22 years.
+  - *Format quirks:* 2014–2018 files have bare LF bytes inside free-text fields (records are CRLF-terminated), and a few 2023 records contain UTF-8 sequences. Parser now splits on CRLF and decodes each record as UTF-8 with a latin-1 fallback; every record is checked to be exactly 458/469 chars (`split_records`, tested).
+  - *Overall match rate 61.0%* (LRS 167,799; snap 2,965). Unmatched: no location 90,323; MP out of range 14,456; SRI not in network 3,890; beyond snap tolerance 325. 3,995 LRS matches are flagged as far from their own lat/lon.
+  - *Coordinates are genuinely blank* in most years (0% in 2001–02, 2011–13, 2015–16; ~15–25% in 2017–23). Raw field positions checked by hand: the columns are empty, not mis-parsed. In 2006–08 lat/lon presence equals SRI/MP presence, so the coordinates look derived from the LRS, not independent GPS.
+  - *Match rate by road system and period* (01–05 / 06–10 / 11–15 / 16–18 / 20–23): municipal 0.23 / 0.38 / 0.27 / 0.38 / 0.94 (n=95,748); county 0.79 / 0.88 / 0.79 / 0.87 / 0.99; state hwy 0.92 / 0.92 / 0.85 / 0.93 / 1.00; interstate 0.62 / 0.91 / 0.60 / 0.86 / 1.00; private property ~0 (n=29,201, correctly unmatched: parking lots etc.).
+  - **Threat to validity:** municipal-road crashes were mostly not located before 2020 and almost all located after. Unmodified, the backtest would see local streets with "low 2001–2015 history, more 2016–2023 crashes" largely because of a reporting change, which is exactly the emerging-risk pattern. Resolved by owner decision (option B now, option A next; see decisions.md).
+  - Unlocated crashes: 100% have location street text, 74% a cross street, 0.4% an SRI. Text geocoding (street × cross-street → network intersection) is a possible recovery path.
+  - Also seen in the raw record: posted speed fields just before lat/lon. They are only present where a crash happened, so they are not a clean structural feature (they would leak crash presence).
 
-## Crash match rates
+- **2026-11-30, label scope (option B) applied.**
+  - The unlocated *in-scope* crashes are not uniform: the largest class is "SRI known, milepost unknown" (999.999), about 700/yr before 2016 and 0 after 2020. In Princeton that is 264 crashes in 2001–2015, mostly US 206 (85), CR 629 (62), NJ 27 / Nassau St (48), CR 604 (38) and CR 571 (37). Those corridors are therefore **undercounted in the training-window history**, which biases them toward the "emerging" tier. Option A (cross-street geocoding along the known SRI) is the fix; until then treat any emerging flag on these routes with extra caution.
+  - Also found: old I-95 "M" (SRI `00000095M_`, renumbered I-295 in 2018) was absent from the current network: 4,645 crashes; about 3,300 were unlocated and about 1,330 had already been placed by coordinates (corrected 2026-12-02; an earlier version said about 4,370 unlocated). The milepost fit used crashes with coordinates from any year, including some from 2016–18. Remapped (see decisions.md). Placeholder mileposts exist on a few routes (e.g. NJ 33 crashes all at 67.50 in 2001–02); these remain unmatched.
+  - After scope + remap: match rate 62.1% overall. 135,744 in-scope matched crashes; 3,208 labeled training segments; **122 labeled Princeton segments** (of 989). In-scope located crashes per year: 2001 4,962; 2002–2018 about 5,700–7,400; 2020 4,326 and 2021 4,898 (COVID-era traffic); 2022–23 about 5,700–6,200. 2001 is low; the cause was not checked.
+
+- **2026-11-30, first real backtest (option B scope).** Mercer LOMO: 2,143 rated in-scope segments, 215 "elevated" in 2016–2023. Elevated outcomes by 2001–2015 history: 0 crashes → 0 of 625; 1–2 → 0/106; 3–5 → 0/150; 6–10 → 1/231; 11–30 → 18/436; >30 → 196/595. Princeton: 93 rated, 10 elevated, all with history ≥ 11.
+  - Consequence: under the current "elevated" definition (top 10% county-wide density and ≥ 2 crashes), the low-history subset has **no positives**, so the emerging-risk test is undefined. Persistence dominates overall (Mercer PR-AUC 0.82 vs GNN 0.31). GNN vs LightGBM vs MLP: no significant difference in Mercer. The Princeton map has no emerging tier (every top-20% segment already has history).
+  - This is a property of the outcome definition on these road classes, not of the models: top-10% density on state/county roads is the busy arterials, which always had history. Changing the definition now would be post hoc; it is an owner decision, to be reported as such.
+
+- **2026-11-30, pre-registered low-history test (run once; option B scope; Mercer LOMO).** Positive = ≥ 2 crashes in 2016–2023.
+  - *Primary, zero history* (n = 627, 39 positive, base rate 0.062). PR-AUC [95% blocked CI]: GNN 0.042 [0.026, 0.068]; MLP 0.080 [0.045, 0.142]; LightGBM 0.069 [0.041, 0.123]; exposure-only 0.076 [0.035, 0.139]. Every model's interval overlaps the base rate, and the GNN ranks *below* random (Spearman −0.17). GNN − LightGBM PR-AUC −0.027 [−0.064, −0.009]; GNN − MLP −0.038 [−0.083, −0.011]. **Result: no evidence that structure identifies emerging risk on zero-history in-scope segments; the GNN is worse than the non-graph models here.**
+  - *Secondary, ≤ 2 crashes* (n = 733, 75 positive, base 0.102). PR-AUC: persistence 0.239, LightGBM 0.168, MLP 0.147, GNN 0.109, exposure-only 0.097. Even 1–2 past crashes predict better than any structural model.
+  - Princeton is not testable (declared in the pre-registration).
+  - n differs slightly from the counts quoted at registration (627 vs 625, 733 vs 731), because the backtest also evaluates segments in the Princeton buffer ring (corrected 2026-12-02; the earlier explanation was not checked).
+
+- **2026-11-30, option A: text geocoding (`src/emerging_risk/data/geocode.py`).**
+  - Parser now also reads *distance from cross street* (ft; `AT` = at intersection), unit and *direction from cross street* (2001–16 cols 270–278; 2017+ cols 276–284, per the layout PDF). Distance known for 74% of crashes, direction for 47%.
+  - Method: street + cross street → network intersection in the crash's municipality, then walk along the location street by the stated distance and direction. The name index = network route names + location text of training-window (≤ 2015) LRS crashes only (≥ 3 crashes, ≥ 60% share). Old Princeton Borough route IDs (`1109…`) are matched by name.
+  - **Validation** (40k sample; LRS-matched crashes re-placed from text with the milepost hidden): with route ID known, 71% placed, of which 94.5% are on the true segment or an adjacent one (exact 58%); by name only, 66% placed, 83% within one hop (municipal streets about 89%; state roads by name 65%, because their local names are missing). Accuracy is flat across periods. Exact-segment accuracy is limited mostly by intersection crashes, which sit between two segments.
+  - Placed 30,382 of 105,957 previously unmatched crashes.
+  - **Period consistency, combined LRS + snap + text located share** (01–05 / 06–10 / 11–15 / 16–18 / 20–23): county 0.86 / 0.92 / 0.85 / 0.90 / 1.00; state hwy 0.94 / 0.94 / 0.90 / 0.95 / 1.00; **municipal 0.59 / 0.64 / 0.58 / 0.66 / 0.96**.
+  - **Municipal streets fail the consistency check, even text-only.** Placing *every* municipal-road crash from text alone (ignoring LRS) still rises from about 0.48–0.60 a year (2001–18) to 0.71–0.73 (2020–23); Princeton 0.36–0.53 → 0.64–0.74. Cause: report text is much cleaner from 2020 ("location street not found" 9.7% → 2.6%, "no cross street" 9.3% → 2.4%, "no intersection found" 15.6% → 8.0%), plausibly electronic reporting. Municipal labels would therefore still drift between windows, so municipal streets are **not** used in any backtest (the condition set for A).
+  - In-scope roads pass: variant **A_inscope** = option B scope + text-placed crashes; outputs in `data/processed/A_inscope/` and `outputs/*/A_inscope/`.
+
+- **2026-11-30, variant A_inscope results (Mercer LOMO; same models, same pre-registered test).** +30,382 text-placed crashes (140,292 in scope). 1,121 labeled segments gained training-window history; 109 went from zero to non-zero (none in Princeton). Princeton in-scope training crashes 4,250 → 4,383.
+  - *Pre-registered primary (zero history; n = 558, 33 positive, base 0.059):* PR-AUC GNN 0.067 [0.040, 0.123], MLP 0.095, LightGBM 0.092, exposure-only 0.072. All overlap the base rate; no paired difference excludes zero. **Still null.** The GNN is no longer below random (B's below-random result partly reflected undercounted history).
+  - *Secondary (≤ 2; n = 672, 64 positive, base 0.095):* LightGBM 0.181, persistence 0.168, MLP 0.165, GNN 0.128; GNN − LightGBM −0.053 [−0.098, −0.021].
+  - *Overall ranking (original outcome):* GNN PR-AUC 0.370 [0.305, 0.453] vs MLP 0.302 (GNN − MLP +0.068 [0.024, 0.121], CI excludes zero), LightGBM 0.317 (+0.053 [−0.003, 0.117]), exposure-only 0.205 (+0.165 [0.082, 0.241]); persistence 0.824. **Message passing adds over the identical no-graph network on overall ranking**, but nothing beats crash history.
+  - Princeton map: 19 confirmed, 74 low, 0 emerging, 896 not rated.
+
+- **2026-12-02, earlier low-history results are INVALID; labels repaired.** The B and A_inscope zero-history tests (and the "null" read from them) must not be used as evidence either way.
+  - *Extra lines of divided roads:* NJDOT draws SECONDARY sides and Turnpike EXPRESS lanes as separate lines, but only 597 of 188,909 crashes with an SRI use an `_S` SRI (249 of them in 2023). 464 of B's 627 zero-history segments (20 of its 39 positives) were secondary sides; 36 more were Turnpike Express.
+  - *Crash road-system filter:* dropping crashes coded road system 07 removed 7,818 crashes already placed on in-scope segments (US 206 4,537; Route 583 1,202) and made those stretches look crash-free.
+  - *After repair:* B_fixed has 1,649 rated Mercer segments, 56 with zero history (14 with 2+ later crashes); A_fixed 49 (10). Princeton: 93 rated, 0 with zero history (the earlier 12 were artifacts). These samples are too small to support a strong claim in either direction.
+  - *Geocoder caveats:* 94% within one segment (58% exact) was measured on the same kind of crashes used to tune the name rules, and on crashes that have mileposts, not the target crashes. 720 of 2,314 in-scope "at intersection" placements had no recorded distance.
+  - *QA sample:* `match_qa_sample.gpkg` holds only crashes with coordinates and no text-placed crashes, so it cannot validate the rest. Coordinates may be derived from the LRS.
+
+- **2026-12-02, LRS matches far (> 500 ft) from their own coordinates: 4,115 of 50,237 that have both (8.2%).** In scope (B_fixed): 3,809 of 42,717. Matching was not changed.
+  - Rate by year: about 2–4% in 2004–10, 24–56% in 2017–23 (few crashes have coordinates in those years).
+  - Check against the police-reported municipality. Far matches: 2017+ LRS agrees 87%, coordinates 73%; before 2017 LRS 92%, coordinates 96%. So from 2017 the coordinates are more often the wrong side. 2,752 of the 4,115 have both placements in the reported municipality, so this test cannot decide them.
+  - CR 638 looks systematic: 271 of 338 pre-2017 crashes with coordinates are far (median 3,616 ft). Cause not checked. I-295 (1,445 far) and the Turnpike (1,056) make up most of the rest.
+  - In-scope LRS/snap matches whose segment municipality differs from the reported one: 4.4% (2016+) and 4.8% (2001–15), so no drift between windows on this measure.
+- **2026-12-02, QA sample v2:** `scripts/09_qa_sample.py` writes `data/interim/match_qa_sample_v2.gpkg` (84 crashes: 6 placement kinds x 2 windows, plus 12 extra Princeton). Replaces the first sample, which had only crashes with coordinates.
+
+- **2026-12-02, results on repaired labels (B_fixed / A_fixed; Mercer scores averaged over 5 seeds; post hoc).**
+  - *Overall, "elevated" outcome (1,649 Mercer segments, 165 positive), PR-AUC:* persistence 0.795 / 0.800; GNN 0.258 [0.196, 0.345] / 0.267 [0.204, 0.353]; LightGBM 0.232 / 0.235; MLP 0.218 / 0.221; exposure-only 0.161 / 0.162.
+  - *Paired, GNN minus:* MLP +0.041 [0.011, 0.082] / +0.046 [0.014, 0.092]; LightGBM +0.026 [-0.008, 0.066] / +0.032 [-0.002, 0.073]; exposure-only +0.097 [0.024, 0.172] / +0.105 [0.030, 0.177]; persistence -0.537 / -0.533 (CIs exclude zero). GNN was above MLP and LightGBM in all 5 seeds of both variants, but the intervals cover segment sampling only.
+  - *Precision@20 / @50:* not clearly different between GNN and the other structural models (persistence 1.00 / 0.92).
+  - *Zero history:* 56 segments, 14 positive / 49, 10. PR-AUC GNN 0.255 / 0.242, MLP 0.304 / 0.319, LightGBM 0.266 / 0.266, exposure-only 0.300 / 0.304; base rate 0.250 / 0.204. No paired difference excludes zero. Inconclusive: too few segments.
+  - *At most 2 crashes:* 156, 59 positive / 137, 50. GNN 0.380 / 0.347, MLP 0.374 / 0.332, LightGBM 0.354 / 0.349, exposure-only 0.416 / 0.386, persistence 0.413 / 0.377; base rate 0.378 / 0.365. No GNN paired difference excludes zero. No evidence that structure finds later risk here; small sample.
+  - *Princeton (93 rated, 10 positive):* GNN 0.635 / 0.635, LightGBM 0.466 / 0.664, MLP 0.394 / 0.383, persistence 0.896 / 0.899. No GNN-vs-structural-model difference excludes zero. Map: 19 confirmed, 74 low, 0 emerging; only 1 rated segment has fewer than 2 recorded crashes, so the emerging tier is empty almost by construction.
+
+- **2026-12-02, matching bug found by the hand check: milepost matches onto extra lines of divided roads.** Crash `ede79e4…` (NJ 133 westbound, at the ramp to CR 571) was placed 3 mi away, at Milford Rd. NJDOT measures an extra line (SECONDARY side, Turnpike EXPRESS) from its own start, but crash mileposts coded with that line's SRI are on the primary scale. All such milepost matches: 272 (all 2020–2023), 248 of them > 500 ft from their own coordinates. **Fix:** milepost matching never targets extra lines; those crashes are placed by coordinates (all 272 have them); one without coordinates is logged unmatched as `extra_line_sri_no_coords` (348 in all). Test added. *Effect (B_fixed / A_fixed):* overall "elevated" results unchanged (165 positives; GNN 0.258 / 0.269). Zero-history subset 14 → 13 positives / 10 → 9; PR-AUC GNN 0.218 / 0.180, MLP 0.279 / 0.300, exposure-only 0.201 / 0.171. In A_fixed, GNN − MLP on zero history is now −0.121 [−0.353, −0.003]: one of many post hoc comparisons on 9 positives, so not evidence either way.
+
+- **2026-12-02, CR 638 milepost scale changed in 2012 (explains the open item on CR 638).** At every well-known cross street the recorded milepost jumps by the same amount between 2011 and 2012: Quakerbridge Rd ~0.0 → 0.82, Meadow Rd 1.47 → 2.29, Harris / Penn Lyle Rd 3.28 → 4.10 (8 cross streets agree, +0.80 to +0.83). Coordinates for 2006–2010 agree (recorded minus coordinate milepost −0.84); 2014 and 2023 show 0. So 2001–2011 CR 638 crashes (668; all training window) sat about 0.8 mi from their real location, one or two segments off. Found by the hand check (`c641604…` Meadow Rd, `864ed0e…` Harris Rd). **Fix:** config `matching.mp_rescales`, fitted like the I-95 alias from 2001–2011 crashes with coordinates: new = 0.874 + 0.988 × old (n = 271, median error 0.001 mi); maps Meadow 1.47 → 2.33 and Harris 3.28 → 4.11, matching the cross-street anchors. Test added.
+  - *Other routes (same cross-street comparison, 121 routes):* no other jump of this size. **Route 526** shifts +0.24 to +0.30 mi on MP 7.4–9.5 (Robbinsville: Vahlsing, Spring Garden, West Manor, Circle) between 2001–05 and later, but about +0.06 elsewhere: one offset does not fit the route, so it is **not corrected** (65 crashes affected, about one segment; limitation). Drifts of 0.1–0.25 mi appear at single cross streets on US 1, NJ 31, Route 571, Route 569 and others: within about one segment, often one intersection each; documented, not corrected.
+  - *Not verified:* whether pre-2017 coordinates are independent of the milepost. Crash `b133…` (NJ 33 at Hudson, 2008) has coordinates that agree with a wrong milepost, which would fit coordinates computed from the milepost. The hand-check results by period should show it.
+
+- **2026-12-03, hand check of the QA sample (owner, in QGIS against an OpenStreetMap basemap; 84 crashes, `match_qa_sample_v2.gpkg`).** Grades follow a written checklist (record's road and town, then cross street + stated distance/direction, then coordinates); "within about one segment" counts as correct. Claude looked up rows on request and wrote suggested grades from the records (`data/interim/qa_suggestions.csv`); the owner checked every row individually on the map. The owner's grades agree with every suggestion, and the 5 rows Claude could not settle were all graded 1 after checking. Notes: where Claude's suggested note matched what the owner saw, the owner kept its wording (47 unchanged, 4 extended, 33 in the owner's own words). The suggestions were visible while grading, so the check is not blind to them; the map comparison itself was done row by row by the owner.
+  - *Result:* 78 correct, 3 wrong, 3 undecidable (same road, milepost and coordinates disagree, no cross street). Correct 78/84 = 93% (95% CI 85–97%); not wrong 81/84 = 96% (90–99%). The sample is stratified, so these are not population rates.
+  - *By kind:* all 3 wrong and all 3 undecidable are LRS matches: `lrs_far_from_coords` 7 correct / 2 wrong / 3 undecidable of 12; `lrs_near_coords` 15/1/0 of 16; `lrs_no_coords` 19/0/0. Snap 12/12, text by route 13/13, text by name 12/12. Princeton's 13 rows: all correct. Training window 43 / 2 / 0 of 45; evaluation 35 / 1 / 3 of 39.
+  - *Weighted by how common each kind is among in-scope placements* (≈147k): about 96% correct, 3% wrong, in both windows. This rests on 6–10 crashes per kind (one wrong crash in `lrs_near_coords` training carries most of the 3%), so treat it as a rough figure.
+  - *The 3 wrong:* `ede79e4…` (divided-road extra line) and `864ed0e…` (CR 638 scale) are now fixed by the two matching fixes above; `c641604…` (graded 1, adjacent segment) is also moved by the CR 638 fix. `b133…` (NJ 33 at Hudson Ave, 2008: recorded MP 0.11, intersection at ~0.28, ~560 ft / 3 short segments) is not fixed; its coordinates agree with the wrong milepost.
+  - *Not shown either way:* whether pre-2017 coordinates were computed from the milepost (1 wrong of 10 pre-2017 `lrs_near_coords`).
+  - The sample's segments are the pre-fix matches; the grades describe matching before the two fixes. Five empty rows (no ID, no geometry) were added by accident in QGIS and are ignored.
+
+- **2026-12-03, final results (B_fixed / A_fixed, after both matching fixes; Mercer scores averaged over 5 seeds; post hoc).** CR 638 rescale fitted in stage 3 as in the dry run (n = 271, median error 0.001 mi). LRS matches flagged far: 3,867 → 3,596.
+  - *Overall, "elevated" (1,649 Mercer segments, 165 positive), PR-AUC:* persistence 0.797 / 0.801; GNN 0.264 [0.202, 0.350] / 0.264 [0.204, 0.351]; LightGBM 0.227 / 0.234; MLP 0.218 / 0.223; exposure-only 0.161 / 0.162.
+  - *Paired, GNN minus:* MLP +0.046 [0.013, 0.092] / +0.041 [0.009, 0.083]; LightGBM +0.037 [0.002, 0.083] / +0.030 [−0.000, 0.072]; exposure-only +0.102 / +0.101 (CIs exclude zero); persistence −0.533 / −0.538. GNN above LightGBM and MLP in 5 of 5 seeds in both variants. **The GNN − LightGBM interval sits right at zero and moved across the two label fixes ([−0.008, 0.066] → [0.002, 0.083] in B_fixed): report it as borderline, not as an established advantage.** GNN − MLP has stayed clear of zero through every fix.
+  - *Zero history:* 58 segments, 15 positive / 48, 8. No model clearly above the base rate; GNN − MLP −0.061 [−0.151, −0.002] in B_fixed, −0.025 [−0.231, 0.004] in A_fixed. Many post hoc comparisons on ≤ 15 positives: inconclusive.
+  - *At most 2 crashes:* 157, 58 positive / 137, 48. No GNN paired difference excludes zero.
+  - *Princeton (93 rated, 10 positive):* GNN 0.638 / 0.636, LightGBM 0.508 / 0.667, MLP 0.394 / 0.391, persistence 0.896 / 0.899; no GNN-vs-structural-model difference excludes zero. Map unchanged: 19 confirmed, 74 low, 0 emerging, 896 not rated.
+
+## Open items
+
+- ~~Hand-check `data/interim/match_qa_sample_v2.gpkg` (column `checked_ok`) and record the result by `kind` here.~~ Done 2026-12-03 (above).
+- ~~Find out why CR 638 crashes before 2017 sit far from their coordinates.~~ Explained and corrected 2026-12-02 (milepost scale change in 2012).
+- ~~The QA sample's segment assignments predate both matching fixes; grade against the segment in the file, and record which 0s the fixes address.~~ Done in the hand-check entry (2026-12-03).
+- **Known limitation (kept):** the geocoder treats a missing cross-street distance as 'at the intersection' (720 in-scope placements). Not changed; it affects only the A_fixed variant, and changing it would mean rerunning A_fixed.
+- ~~Confirm the pre-2013 Princeton crash codes (expected 1109 Borough / 1110 Township).~~ Closed, not needed: Princeton is excluded by boundary geometry, not by municipality code.
+- ~~Confirm crash-type codes 13 = pedestrian and 14 = pedalcyclist against the NJTR-1 code manual (only used for the stretch ped/bike target).~~ Closed: the ped/bike stretch target was not built.
+- ~~Inspect the HPMS geodatabase for speed limit and lanes; add them only if coverage is consistent in both Mercer and Princeton.~~ Closed, not done: left as future work.
+- Read and cite nj.gov/nj/legal.html in the write-up.
