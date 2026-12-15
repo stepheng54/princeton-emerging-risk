@@ -25,7 +25,7 @@ For CEE 420 Urban AI, Princeton, Fall 2026.
 - **Princeton:** 19 segments in the confirmed tier (elevated structural risk and crash history), 74 low, **0 emerging**, 896 local streets and ramps not rated. Only 10 Princeton segments saw elevated crashes in 2016–2023, so Princeton results carry wide uncertainty.
 - **Hand check:** 78 of 84 sampled crash placements correct (93%, 95% CI 85–97%); the check found two matching bugs, both fixed.
 
-Poster: [`outputs/poster/poster_final.pdf`](outputs/poster/poster_final.pdf). Full numbers and caveats: [`docs/data-notes.md`](docs/data-notes.md).
+Full numbers and caveats: [`docs/data-notes.md`](docs/data-notes.md).
 
 ## Repository layout
 
